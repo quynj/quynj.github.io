@@ -1,0 +1,61 @@
+name: Build Main Site to main Branch
+
+on:
+  push:
+    branches: ['source']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'sync-to-main-branch'
+  cancel-in-progress: false
+
+jobs:
+  build-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v6
+        with:
+          ref: source
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check & Build
+        run: npm run build
+
+      - name: Sync dist root files to main branch
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          cp -r dist /tmp/main-dist-build
+          git fetch origin main:main 2>/dev/null || git fetch origin main
+
+          rm -rf /tmp/io-main-work
+          git worktree add /tmp/io-main-work main
+
+          cd /tmp/io-main-work
+          # 仅清理旧的主站根级文件（保留子目录如 sub-project1、sub-project2 等）
+          find . -maxdepth 1 ! -name '.' ! -name '..' ! -name '.git' ! -name '.nojekyll' -exec rm -rf {} +
+
+          cp -r /tmp/main-dist-build/* .
+          touch .nojekyll
+
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(main): build main site from source"
+            git push origin main
+          fi
+
+          cd "$GITHUB_WORKSPACE"
+          git worktree remove /tmp/io-main-work --force
