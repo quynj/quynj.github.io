@@ -45,8 +45,9 @@ jobs:
           git worktree add /tmp/io-main-work main
 
           cd /tmp/io-main-work
-          # 仅清理旧的主站根级文件（保留子目录如 sub-project1、sub-project2 等）
-          find . -maxdepth 1 ! -name '.' ! -name '..' ! -name '.git' ! -name '.nojekyll' -exec rm -rf {} +
+          # 仅清理主站根级文件与旧构建产物，保留 practice/ 等子项目目录
+          find . -maxdepth 1 -type f ! -name '.nojekyll' -delete
+          rm -rf ./assets
 
           cp -r /tmp/main-dist-build/* .
           touch .nojekyll

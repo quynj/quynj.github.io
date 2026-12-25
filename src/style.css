@@ -1,5 +1,124 @@
 :root {
-  /* 浅色模式 - 温润拟物风格 */
+  /* 暖纸色系：与刷题室（题间）共用一套色彩语言 */
+  --paper: #f3f1e9;
+  --card: #fcfbf6;
+  --panel: #eae8df;
+  --ink: #29271f;
+  --muted: #6d6a61;
+  --line: #e0ddd4;
+  --line-strong: #c6c1b5;
+  --accent: #896300;
+  --marker: #f2bb0b;
+  --btn: #29271f;
+  --btn-text: #f7f4e9;
+  --shadow: 0 8px 20px rgba(53, 49, 37, 0.055);
+
+  --sans: system-ui, -apple-system, 'Avenir Next', 'Segoe UI', 'PingFang SC',
+    'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman',
+    serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --wrap: 1080px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171714;
+    --card: #22221c;
+    --panel: #2c2b24;
+    --ink: #f1eee4;
+    --muted: #b7b2a5;
+    --line: #3e3b33;
+    --line-strong: #5b5648;
+    --accent: #efc451;
+    --marker: #f1c448;
+    --btn: #f1c448;
+    --btn-text: #211f19;
+    --shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--marker);
+  color: #211f19;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--marker);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* 入场动画：脚本可用时才启用，未执行 JS 也能看到全部内容 */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.js-reveal .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js-reveal .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ===== 极客便利店（#playground）专用样式，作用域收敛在 .pg 内 ===== */
+.pg {
   --bg-page: #f2f4f8;
   --bg-card: #ffffff;
   --bg-surface: #f5f7fb;
@@ -15,10 +134,23 @@
   --accent-soft: rgba(99, 102, 241, 0.12);
   --radius-card: 24px;
   --radius-pill: 999px;
+
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
+    Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.35s ease, color 0.35s ease;
+  background-image: radial-gradient(
+    rgba(129, 140, 248, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
 }
 
-html.dark {
-  /* 暗黑模式 - 极客磨砂玻璃拟物风格 */
+html.dark .pg {
   --bg-page: #0b0d13;
   --bg-card: #131722;
   --bg-surface: #1b2130;
@@ -34,32 +166,15 @@ html.dark {
   --accent-soft: rgba(129, 140, 248, 0.16);
 }
 
-*,
-*::before,
-*::after {
+.pg *,
+.pg *::before,
+.pg *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI',
-    Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  min-height: 100vh;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  transition: background-color 0.35s ease, color 0.35s ease;
-  background-image: radial-gradient(
-    rgba(129, 140, 248, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
-}
-
-/* Bento 卡片基础类 */
-.bento-card {
+.pg .bento-card {
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: var(--radius-card);
@@ -74,19 +189,19 @@ body {
     border-color 0.25s ease, background-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.bento-card:hover {
+.pg .bento-card:hover {
   transform: translateY(-2px);
   border-color: rgba(129, 140, 248, 0.28);
 }
 
-.card-header {
+.pg .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.card-title {
+.pg .card-title {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -96,7 +211,7 @@ body {
   color: var(--text-secondary);
 }
 
-.card-badge {
+.pg .card-badge {
   font-size: 11px;
   font-weight: 600;
   padding: 3px 9px;
@@ -106,7 +221,7 @@ body {
   border: 1px solid var(--border-card);
 }
 
-button {
+.pg button {
   font-family: inherit;
   cursor: pointer;
   border: none;
@@ -114,13 +229,12 @@ button {
   color: inherit;
 }
 
-button:focus-visible {
+.pg button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* 通用物理按压按钮 */
-.tactile-btn {
+.pg .tactile-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -137,11 +251,11 @@ button:focus-visible {
     background-color 0.2s ease;
 }
 
-.tactile-btn:hover {
+.pg .tactile-btn:hover {
   background: var(--bg-surface-hover);
 }
 
-.tactile-btn:active {
+.pg .tactile-btn:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
