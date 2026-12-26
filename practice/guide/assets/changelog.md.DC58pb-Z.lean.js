@@ -1,0 +1,1 @@
+import{_ as l,o as i,c as e,a0 as o}from"./chunks/framework.EOIi6gLc.js";const _=JSON.parse('{"title":"更新日志","description":"","frontmatter":{},"headers":[],"relativePath":"changelog.md","filePath":"changelog.md"}'),t={name:"changelog.md"};function r(c,a,d,h,n,u){return i(),e("div",null,[...a[0]||(a[0]=[o("",24)])])}const b=l(t,[["render",r]]);export{_ as __pageData,b as default};

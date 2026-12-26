@@ -1,0 +1,1 @@
+import{_ as e,o as r,c as i,a0 as l}from"./chunks/framework.EOIi6gLc.js";const d=JSON.parse('{"title":"刷题室文档","description":"","frontmatter":{},"headers":[],"relativePath":"index.md","filePath":"index.md"}'),t={name:"index.md"};function o(n,a,h,c,f,s){return r(),i("div",null,[...a[0]||(a[0]=[l("",12)])])}const m=e(t,[["render",o]]);export{d as __pageData,m as default};

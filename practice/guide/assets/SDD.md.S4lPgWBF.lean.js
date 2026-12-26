@@ -1,0 +1,1 @@
+import{_ as e,o as i,c as t,a0 as s}from"./chunks/framework.EOIi6gLc.js";const u=JSON.parse('{"title":"题间（个人刷题室）SDD","description":"","frontmatter":{},"headers":[],"relativePath":"SDD.md","filePath":"SDD.md"}'),o={name:"SDD.md"};function d(l,a,r,c,n,h){return i(),t("div",null,[...a[0]||(a[0]=[s("",40)])])}const k=e(o,[["render",d]]);export{u as __pageData,k as default};
