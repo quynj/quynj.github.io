@@ -1,7 +1,70 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount } from 'vue'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
+import { Mail } from 'lucide-vue-next'
 
 let observer: IntersectionObserver | null = null
+
+function ageOn(date: Date) {
+  const birthYear = 2004
+  const birthMonth = 11
+  const birthDay = 30
+  let age = date.getFullYear() - birthYear
+  if (date.getMonth() < birthMonth || (date.getMonth() === birthMonth && date.getDate() < birthDay)) {
+    age -= 1
+  }
+  return age
+}
+
+const age = computed(() => ageOn(new Date()))
+const currentYear = new Date().getFullYear()
+
+interface Project {
+  number: string
+  category: string
+  name: string
+  description: string
+  stack: string[]
+  highlights: string[]
+  liveUrl?: string
+  githubUrl: string
+  extraLinks?: { label: string; url: string }[]
+}
+
+const projects: Project[] = [
+  {
+    number: '01',
+    category: 'Browser extension',
+    name: 'Pintia 学习辅助工具',
+    description: '整理 Pintia 题集与作业回顾，支持题库导出、AI 辅助作答和按题目 ID 校验回填。',
+    stack: ['TypeScript', 'Manifest V3', 'Chrome / Edge'],
+    highlights: [
+      '题库与答案支持 JSON、Markdown 导出',
+      '回填前校验题目 ID 与答案格式',
+      '支持选择、判断、填空与编程题',
+    ],
+    githubUrl: 'https://github.com/quynj/pintia-answer-extension',
+    extraLinks: [
+      { label: '获取扩展', url: 'https://github.com/quynj/pintia-answer-extension/releases/latest' },
+    ],
+  },
+  {
+    number: '02',
+    category: 'Web application',
+    name: '题间 · 个人刷题室',
+    description: '在浏览器里整理题库、日常练习、复习错题或进行模拟考试，作答进度保存在本机。',
+    stack: ['TypeScript', 'Vue', 'Vite'],
+    highlights: [
+      '导入、合并题库并按题目 ID 去重',
+      '练习与考试模式，支持草稿和交卷核对',
+      '支持 Markdown、公式和代码高亮',
+    ],
+    liveUrl: 'https://quynj.github.io/practice/',
+    githubUrl: 'https://github.com/quynj/practice-room',
+    extraLinks: [
+      { label: '使用指南', url: 'https://quynj.github.io/practice/guide/' },
+    ],
+  },
+]
 
 onMounted(() => {
   const items = Array.from(document.querySelectorAll<HTMLElement>('.reveal'))
@@ -39,212 +102,106 @@ onBeforeUnmount(() => {
   <div class="site">
     <header class="head">
       <div class="wrap head-inner">
-        <a class="brand" href="#/" aria-label="回到首页">
+        <a class="brand" href="#/" aria-label="Quynj 首页">
           <span class="dot" aria-hidden="true"></span>quynj
         </a>
-        <nav class="nav">
+        <nav class="nav" aria-label="主导航">
           <a href="#work">项目</a>
-          <a href="#about">关于</a>
-          <a
-            class="nav-ext"
-            href="https://github.com/quynj"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub<span class="arrow">↗</span></a
-          >
+          <a href="#playground">Playground</a>
+          <a class="nav-ext" href="https://github.com/quynj" target="_blank" rel="noopener noreferrer">GitHub<span class="arrow" aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
 
     <main id="main">
-      <!-- ===== 首屏 ===== -->
-      <section class="hero wrap">
-        <p class="eyebrow">个人主页 · 2026</p>
-        <h1>先做给自己用，<br />再<span class="mark">放进互联网</span>。</h1>
-        <p class="lead">
-          我是 Quynj，软件工程本科在读，主要写 Java 后端和前端。这里放着两个已经上线、打开就能用的项目：一个帮你在
-          Pintia 上少做重复劳动，一个让你不用登录也能安静刷题。
-        </p>
-        <div class="actions">
-          <a class="btn" href="#work">查看项目<span class="arrow">↓</span></a>
-          <a
-            class="btn btn-ghost"
-            href="https://github.com/quynj"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub<span class="arrow">↗</span></a
-          >
+      <section class="hero wrap" aria-label="个人资料">
+        <div class="profile-card reveal">
+          <div class="profile-grid">
+            <article class="profile-tile profile-name">
+              <div class="tile-label"><span>01</span> NAME</div>
+              <h1>quynj</h1>
+              <span class="name-caption">一名软件工程在读大学生</span>
+            </article>
+            <article class="profile-tile profile-age">
+              <div class="tile-label"><span>02</span> AGE</div>
+              <p class="age-value">{{ age }}<small>years</small></p>
+            </article>
+            <article class="profile-tile">
+              <div class="tile-label"><span>03</span> WORK</div>
+              <p class="tile-value">student</p>
+            </article>
+            <article class="profile-tile">
+              <div class="tile-label"><span>04</span> OS</div>
+              <p class="tile-value">macOS</p>
+            </article>
+            <article class="profile-tile">
+              <div class="tile-label"><span>05</span> EDITOR</div>
+              <p class="tile-value">Vim</p>
+            </article>
+            <article class="profile-tile profile-wide">
+              <div class="tile-label"><span>06</span> LANGUAGES</div>
+              <p class="tile-value">Java <i>·</i> TypeScript <i>·</i> Python</p>
+            </article>
+            <article class="profile-tile profile-wide">
+              <div class="tile-label"><span>07</span> SKILLS</div>
+              <p class="tile-value">Frontend <i>·</i> Backend</p>
+            </article>
+            <article class="profile-tile profile-contact profile-wide">
+              <div class="tile-label"><span>08</span> CONTACT</div>
+              <a class="profile-email" href="mailto:hi.yq@qq.com"><Mail :size="16" /> hi.yq@qq.com <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
         </div>
-        <ul class="facts">
-          <li>Java 后端</li>
-          <li>TypeScript</li>
-          <li>Vue</li>
-          <li>一点设计</li>
-        </ul>
       </section>
 
-      <!-- ===== 项目 ===== -->
-      <section id="work" class="wrap section">
+      <section id="work" class="wrap section work-section">
         <div class="sec-head">
-          <h2>项目</h2>
-          <span class="mono">02 项 · 持续更新</span>
+          <h1>项目</h1>
+          <span class="mono">只是小小工具，欢迎“食用”</span>
         </div>
 
-        <article class="project reveal">
-          <div class="p-side">
-            <span class="num">01</span>
-            <span class="kind">浏览器扩展</span>
-          </div>
-          <div class="p-main">
-            <h3>
-              <a
-                href="https://github.com/quynj/pintia-answer-extension"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Pintia 学习辅助工具</a
-              >
-            </h3>
-            <p class="p-meta">
-              Chrome / Edge · Manifest V3 · TypeScript · GPL-3.0
-            </p>
-            <p class="p-desc">
-              在 Pintia 题集页里识别题目，把题库、作业回顾和答案导出成手上的文件；接上自己配置的模型生成答案，校验后按题目
-              ID 精确回填，并随时检查题集的作答进度。
-            </p>
-            <ul class="p-feats">
-              <li>题库 JSON、题库 Markdown、答案 JSON 一键导出</li>
-              <li>AI 生成与可选复核，回填前先过校验</li>
-              <li>按题目 ID 定位，覆盖选择、判断、填空与编程</li>
-              <li>不绕过登录，不读取隐藏答案，不执行题目代码</li>
-            </ul>
-            <div class="p-links">
-              <a
-                class="btn btn-sm"
-                href="https://github.com/quynj/pintia-answer-extension/releases/latest"
-                target="_blank"
-                rel="noopener noreferrer"
-                >安装扩展<span class="arrow">↗</span></a
-              >
-              <a
-                class="txt-link"
-                href="https://github.com/quynj/pintia-answer-extension"
-                target="_blank"
-                rel="noopener noreferrer"
-                >仓库</a
-              >
-              <a
-                class="txt-link"
-                href="https://github.com/quynj/pintia-answer-extension/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                >反馈</a
-              >
+        <div class="project-list">
+          <article v-for="project in projects" :key="project.number" class="project reveal">
+            <div class="p-side">
+              <span class="num">{{ project.number }}</span>
+              <span class="kind">{{ project.category }}</span>
             </div>
-          </div>
-        </article>
+            <div class="p-main">
+              <h2>{{ project.name }}</h2>
+              <p class="p-desc">{{ project.description }}</p>
 
-        <article class="project reveal">
-          <div class="p-side">
-            <span class="num">02</span>
-            <span class="kind">静态网页应用</span>
-          </div>
-          <div class="p-main">
-            <h3>
-              <a
-                href="https://quynj.github.io/practice/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >题间 · 个人刷题室</a
-              >
-            </h3>
-            <p class="p-meta">纯前端 · 无需账号 · 数据留在本机</p>
-            <p class="p-desc">
-              从内置目录挑一套题库，或导入通用 JSON 与旧版 Pintia 导出文件；练习、随机抽题、错题复习和模拟考试都在同一个页面里完成，答案按题目
-              ID 精确配对。
-            </p>
-            <ul class="p-feats">
-              <li>题库导入、合并与按题目 ID 去重</li>
-              <li>练习与考试双模式，含草稿、倒计时和交卷核对</li>
-              <li>浅色与深色主题，Markdown、公式、代码高亮</li>
-              <li>没有后端，作答与进度只存在当前浏览器</li>
-            </ul>
-            <div class="p-links">
-              <a
-                class="btn btn-sm"
-                href="https://quynj.github.io/practice/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >打开刷题室<span class="arrow">↗</span></a
-              >
-              <a
-                class="txt-link"
-                href="https://quynj.github.io/practice/guide/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >使用指南</a
-              >
-              <a
-                class="txt-link"
-                href="https://github.com/quynj/practice-room"
-                target="_blank"
-                rel="noopener noreferrer"
-                >仓库</a
-              >
-            </div>
-          </div>
-        </article>
-      </section>
+              <div class="project-field">
+                <h3>技术栈</h3>
+                <ul class="stack-tags">
+                  <li v-for="technology in project.stack" :key="technology">{{ technology }}</li>
+                </ul>
+              </div>
 
-      <!-- ===== 关于 ===== -->
-      <section id="about" class="wrap section about reveal">
-        <h2>关于</h2>
-        <div class="about-body">
-          <p>
-            本科在读，软件工程方向。大部分时间花在后端接口、数据库和页面细节上；遇到反复出现的麻烦，就顺手写个工具把它解决掉。
-          </p>
-          <p>
-            上面两个项目都是这样来的：先在自用里跑顺，再整理成别人也能上手的形态。<em
-              >文档、隐私边界和可维护性</em
-            >是我最在意的部分——所以刷题室没有账号，扩展也不会绕过登录。
-          </p>
-          <dl class="stack">
-            <div class="stack-row">
-              <dt>技术栈</dt>
-              <dd>Java / Spring Boot / MySQL / TypeScript / Vue</dd>
+              <div class="project-field">
+                <h3>项目亮点</h3>
+                <ul class="p-feats">
+                  <li v-for="highlight in project.highlights" :key="highlight">{{ highlight }}</li>
+                </ul>
+              </div>
+
+              <div class="p-links">
+                <a v-if="project.liveUrl" class="btn btn-sm" :href="project.liveUrl" target="_blank" rel="noopener noreferrer">在线体验<span class="arrow" aria-hidden="true">↗</span></a>
+                <a class="txt-link" :href="project.githubUrl" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+                <a v-for="link in project.extraLinks" :key="link.url" class="txt-link" :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }} ↗</a>
+              </div>
             </div>
-            <div class="stack-row">
-              <dt>在做的事</dt>
-              <dd>打磨刷题室的题库整理流程，顺手给扩展补文档</dd>
-            </div>
-            <div class="stack-row">
-              <dt>联系</dt>
-              <dd>
-                <a class="txt-link" href="mailto:hi.yq@qq.com">hi.yq@qq.com</a>
-                <span class="sep">·</span>
-                <a
-                  class="txt-link"
-                  href="https://github.com/quynj"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >GitHub</a
-                >
-              </dd>
-            </div>
-          </dl>
+          </article>
         </div>
       </section>
     </main>
 
     <footer class="foot">
       <div class="wrap foot-inner">
-        <span>© 2026 Quynj · 手写前端，没有后端</span>
-        <span class="foot-links">
-          <a href="https://github.com/quynj" target="_blank" rel="noopener noreferrer"
-            >全部仓库</a
-          >
-          <a href="#playground">极客便利店</a>
-          <a href="#main">回到顶部</a>
-        </span>
+        <span>© {{ currentYear }} Quynj</span>
+        <div class="foot-links">
+          <a href="https://github.com/quynj" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#main">回到顶部 ↑</a>
+        </div>
       </div>
     </footer>
   </div>
@@ -257,14 +214,13 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
-/* ===== 页眉 ===== */
 .head {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: saturate(160%) blur(10px);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -272,7 +228,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  min-height: 64px;
 }
 
 .brand {
@@ -288,448 +244,151 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--marker);
-  transition: transform 0.2s ease;
-}
-
-.brand:hover .dot {
-  transform: scale(1.6);
+  background: #98c97b;
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: 22px;
-  font-size: 13.5px;
+  gap: 24px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .nav a {
-  padding: 4px 0;
+  padding: 5px 0;
   border-bottom: 1px solid transparent;
   transition: color 0.18s ease, border-color 0.18s ease;
 }
 
 .nav a:hover {
   color: var(--ink);
-  border-bottom-color: var(--marker);
+  border-bottom-color: #98c97b;
 }
 
-.nav .arrow {
-  margin-left: 2px;
-  font-size: 11px;
-}
+.nav .arrow { margin-left: 3px; }
 
-/* ===== 首屏 ===== */
 .hero {
-  padding: 96px 32px 72px;
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 28px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 1px;
-  background: var(--line-strong);
-}
-
-h1 {
-  margin: 0;
-  max-width: 20ch;
-  font-size: clamp(36px, 6vw, 64px);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-}
-
-.mark {
-  display: inline-block;
-  padding-bottom: 0.02em;
-  border-bottom: 0.11em solid var(--marker);
-}
-
-.lead {
-  margin: 26px 0 0;
-  max-width: 52ch;
-  font-size: 16.5px;
-  line-height: 1.95;
-  color: var(--muted);
-}
-
-.actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 34px;
+  justify-content: center;
+  padding-top: clamp(52px, 9vw, 112px);
+  padding-bottom: clamp(54px, 9vw, 108px);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
+.profile-card {
+  width: min(100%, 780px);
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 16px 42px rgba(48, 52, 36, 0.05);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: var(--btn);
-  color: var(--btn-text);
-  font-size: 13.5px;
-  letter-spacing: 0.01em;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.btn:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow);
+.profile-tile {
+  min-width: 0;
+  min-height: 100px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--paper) 52%, var(--card));
+  transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
-.btn .arrow {
-  font-size: 12px;
-  opacity: 0.75;
-}
+.profile-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, #739c59 48%, var(--line)); }
+.profile-name { position: relative; display: flex; min-height: 145px; grid-column: span 2; flex-direction: column; justify-content: space-between; overflow: hidden; border-color: #29412e; background: #152219; color: #f0f3ea; }
+.profile-name::after { position: absolute; right: -44px; bottom: -96px; width: 220px; height: 220px; border: 1px solid rgba(164, 202, 131, 0.22); border-radius: 50%; box-shadow: 0 0 0 22px rgba(164, 202, 131, 0.035), 0 0 0 46px rgba(164, 202, 131, 0.025); content: ''; pointer-events: none; }
+.tile-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.11em; }
+.tile-label span { color: #739c59; font-size: 9px; }
+.profile-name .tile-label, .profile-age .tile-label { color: color-mix(in srgb, currentColor 58%, transparent); }
+.profile-name .tile-label span { color: #a4ca83; }
+.profile-name h1 { position: relative; z-index: 1; margin: auto 0 0; font-family: var(--mono); font-size: clamp(34px, 5vw, 52px); font-weight: 500; letter-spacing: -0.07em; line-height: 1.15; }
+.name-caption { position: relative; z-index: 1; margin-top: 5px; color: #a4ca83; font-family: var(--mono); font-size: 8px; letter-spacing: 0.11em; }
+.profile-age { grid-column: span 1; background: color-mix(in srgb, #739c59 11%, var(--card)); }
+.age-value { display: flex; align-items: baseline; gap: 7px; margin: 15px 0 0; color: #68894f; font-family: var(--mono); font-size: 34px; font-weight: 500; letter-spacing: -0.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+.age-value small { color: var(--muted); font-family: var(--sans); font-size: 10px; font-weight: 400; letter-spacing: 0; }
+.tile-value { margin: 17px 0 0; color: var(--ink); font-size: 15px; font-weight: 550; line-height: 1.4; overflow-wrap: anywhere; }
+.tile-value i { padding: 0 3px; color: #739c59; font-style: normal; }
+.profile-wide { grid-column: span 2; min-height: 91px; }
+.profile-contact { display: flex; flex-direction: column; justify-content: space-between; }
+.profile-email { display: inline-flex; align-items: center; gap: 8px; margin-top: 15px; color: var(--ink); font-family: var(--mono); font-size: 12px; transition: color 0.18s ease; }
+.profile-email svg, .profile-email span { color: #739c59; }
+.profile-email:hover { color: #739c59; }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-}
-
-.btn-ghost:hover {
-  border-color: var(--ink);
-  box-shadow: none;
-}
-
-.btn-sm {
-  height: 36px;
-  padding: 0 15px;
-  font-size: 13px;
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  margin: 44px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li {
-  position: relative;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.facts li + li::before {
-  content: '·';
-  position: absolute;
-  left: -9px;
-  color: var(--line-strong);
-}
-
-/* ===== 通用小节 ===== */
-.section {
-  border-top: 1px solid var(--line);
-}
+.section { border-top: 1px solid var(--line); }
 
 .sec-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 20px;
-  padding: 46px 0 4px;
+  padding: 38px 0 4px;
 }
 
-.sec-head h2,
-.about h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
+.sec-head h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.01em; }
+.mono { color: var(--muted); }
 
-/* ===== 项目 ===== */
 .project {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 0 40px;
-  padding: 40px 0 46px;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 0 36px;
+  padding: 34px 0 42px;
   border-top: 1px solid var(--line);
 }
 
-.p-side {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 6px;
+.project:first-child { margin-top: 20px; }
+.p-side { display: flex; flex-direction: column; gap: 6px; padding-top: 5px; }
+.num { color: #719255; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; }
+.kind { color: var(--muted); font-size: 12px; }
+.p-main h2 { margin: 0; font-size: clamp(20px, 2.8vw, 25px); line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; }
+.p-desc { max-width: 62ch; margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.85; }
+
+.project-field { margin-top: 21px; }
+.project-field h3 { margin: 0 0 9px; color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+.stack-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.stack-tags li { padding: 3px 8px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); font-family: var(--mono); font-size: 10px; }
+.p-feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin: 0; padding: 0; list-style: none; }
+.p-feats li { position: relative; padding-left: 13px; font-size: 13px; line-height: 1.7; }
+.p-feats li::before { position: absolute; top: 0.75em; left: 0; width: 5px; height: 5px; border-radius: 50%; background: #98c97b; content: ''; }
+
+.p-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 24px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 4px; background: var(--btn); color: var(--btn-text); font-size: 12px; transition: background-color 0.18s ease, transform 0.18s ease; }
+.btn:hover { transform: translateY(-1px); }
+.btn .arrow { opacity: 0.75; }
+.btn-sm { height: 34px; }
+.txt-link { padding-bottom: 2px; border-bottom: 1px solid var(--line-strong); color: var(--muted); font-size: 12px; transition: color 0.18s ease, border-color 0.18s ease; }
+.txt-link:hover { color: var(--ink); border-bottom-color: #98c97b; }
+
+.foot { margin-top: auto; border-top: 1px solid var(--line); }
+.foot-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-top: 22px; padding-bottom: 28px; color: var(--muted); font-family: var(--mono); font-size: 10px; letter-spacing: 0.045em; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+.foot-inner a { border-bottom: 1px solid transparent; transition: color 0.18s ease, border-color 0.18s ease; }
+.foot-inner a:hover { color: var(--ink); border-bottom-color: #98c97b; }
+
+@media (max-width: 760px) {
+  .project { grid-template-columns: 1fr; gap: 12px; }
+  .p-side { flex-direction: row; align-items: baseline; gap: 12px; }
+  .p-feats { grid-template-columns: 1fr; }
 }
 
-.num {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  transition: color 0.2s ease;
-}
-
-.kind {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.project:hover .num {
-  color: var(--accent);
-}
-
-.p-main h3 {
-  margin: 0;
-  font-size: clamp(21px, 2.6vw, 26px);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-}
-
-.p-main h3 a {
-  background-image: linear-gradient(var(--marker), var(--marker));
-  background-repeat: no-repeat;
-  background-size: 0 1.5px;
-  background-position: 0 100%;
-  transition: background-size 0.25s ease;
-}
-
-.p-main h3 a:hover {
-  background-size: 100% 1.5px;
-}
-
-.p-meta {
-  margin: 10px 0 0;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.p-desc {
-  margin: 18px 0 0;
-  max-width: 60ch;
-  font-size: 15px;
-  line-height: 1.9;
-  color: var(--muted);
-}
-
-.p-feats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 28px;
-  margin: 20px 0 0;
-  padding: 0;
-  list-style: none;
-  max-width: 70ch;
-}
-
-.p-feats li {
-  position: relative;
-  padding-left: 16px;
-  font-size: 13.5px;
-  line-height: 1.7;
-}
-
-.p-feats li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.78em;
-  width: 6px;
-  height: 1px;
-  background: var(--line-strong);
-}
-
-.p-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 22px;
-  margin-top: 26px;
-}
-
-.txt-link {
-  font-size: 13.5px;
-  color: var(--muted);
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--line-strong);
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.txt-link:hover {
-  color: var(--ink);
-  border-bottom-color: var(--marker);
-}
-
-/* ===== 关于 ===== */
-.about {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 0 40px;
-  padding: 46px 0 72px;
-}
-
-.about h2 {
-  padding-top: 4px;
-}
-
-.about-body {
-  max-width: 62ch;
-}
-
-.about-body p {
-  margin: 0 0 16px;
-  font-size: 15px;
-  line-height: 1.95;
-  color: var(--muted);
-}
-
-.about-body em {
-  font-style: normal;
-  font-weight: 500;
-  border-bottom: 2px solid var(--marker);
-  padding-bottom: 1px;
-}
-
-.stack {
-  display: grid;
-  gap: 10px;
-  margin: 30px 0 0;
-  padding: 22px 0 0;
-  border-top: 1px solid var(--line);
-}
-
-.stack-row {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 16px;
-  font-size: 13.5px;
-}
-
-.stack-row dt {
-  padding-top: 3px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.stack-row dd {
-  margin: 0;
-  color: var(--ink);
-}
-
-.sep {
-  margin: 0 8px;
-  color: var(--line-strong);
-}
-
-/* ===== 页脚 ===== */
-.foot {
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-}
-
-.foot-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  padding: 26px 0 34px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.foot-links {
-  display: flex;
-  gap: 18px;
-}
-
-.foot-inner a {
-  border-bottom: 1px solid transparent;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.foot-inner a:hover {
-  color: var(--ink);
-  border-bottom-color: var(--marker);
-}
-
-/* ===== 响应式 ===== */
-@media (max-width: 860px) {
-  .hero {
-    padding: 68px 32px 56px;
-  }
-
-  .project,
-  .about {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .p-side {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 12px;
-    padding-top: 0;
-  }
-
-  .p-feats {
-    grid-template-columns: 1fr;
-  }
-
-  .about h2 {
-    padding-top: 0;
-  }
-
-  .stack-row {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-}
-
-@media (max-width: 560px) {
-  .wrap,
-  .hero {
-    padding-left: 22px;
-    padding-right: 22px;
-  }
-
-  .nav {
-    gap: 16px;
-    font-size: 13px;
-  }
-
-  .lead {
-    font-size: 15.5px;
-  }
-
-  .sec-head {
-    padding-top: 38px;
-  }
+@media (max-width: 620px) {
+  .head-inner { min-height: 60px; }
+  .nav { gap: 12px; font-size: 11px; }
+  .brand { gap: 7px; font-size: 17px; }
+  .profile-card { padding: 7px; }
+  .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .profile-name { min-height: 126px; grid-column: span 2; }
+  .profile-age { grid-column: span 1; }
+  .profile-wide { min-height: 84px; }
+  .tile-value { font-size: 13px; }
+  .profile-email { font-size: 11px; }
+  .sec-head { padding-top: 29px; }
+  .project { padding: 27px 0 32px; }
+  .foot-inner { align-items: flex-start; flex-direction: column; }
 }
 </style>

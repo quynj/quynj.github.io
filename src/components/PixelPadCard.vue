@@ -1,36 +1,40 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Palette, Eraser, Trash2, Download } from 'lucide-vue-next'
-import { soundEngine } from '../utils/soundEngine'
+import { computed, ref } from 'vue'
+import { Eraser, Expand, Palette, RotateCcw, Download } from 'lucide-vue-next'
 
 const GRID_SIZE = 16
 const palette = [
-  '#818cf8', // 极客紫
-  '#38bdf8', // 冰川蓝
-  '#34d399', // 薄荷绿
-  '#fbbf24', // 琥珀黄
-  '#fb7185', // 珊瑚粉
-  '#f97316', // 活力橙
-  '#f8fafc', // 纯白
-  '#1e293b', // 深石板
+  '#272a24', '#72756a', '#f4f0e5', '#e7ac80', '#c56e57',
+  '#d5b654', '#9caa78', '#638e65', '#598b88', '#6d7f9e', '#917b9e',
 ]
 
-const selectedColor = ref(palette[0])
+const selectedColor = ref(palette[7])
 const isEraser = ref(false)
 const isDrawing = ref(false)
+const zoom = ref(1)
 const pixels = ref<string[]>(Array(GRID_SIZE * GRID_SIZE).fill(''))
+const gridWidth = computed(() => Math.round(300 * zoom.value) + 'px')
+const colorName = computed(() => isEraser.value ? '橡皮擦' : selectedColor.value.toUpperCase())
 
 function paintCell(index: number) {
+  if (!Number.isInteger(index) || index < 0 || index >= pixels.value.length) return
   pixels.value[index] = isEraser.value ? '' : selectedColor.value
 }
 
-function handlePointerDown(index: number) {
-  isDrawing.value = true
-  paintCell(index)
+function paintAtPoint(x: number, y: number) {
+  const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>('.pixel-cell')
+  if (cell?.dataset.index !== undefined) paintCell(Number(cell.dataset.index))
 }
 
-function handlePointerEnter(index: number) {
-  if (isDrawing.value) paintCell(index)
+function startDrawing(event: PointerEvent) {
+  event.preventDefault()
+  isDrawing.value = true
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  paintAtPoint(event.clientX, event.clientY)
+}
+
+function continueDrawing(event: PointerEvent) {
+  if (isDrawing.value) paintAtPoint(event.clientX, event.clientY)
 }
 
 function stopDrawing() {
@@ -43,162 +47,152 @@ function selectColor(color: string) {
 }
 
 function clearGrid() {
-  soundEngine.playKeyClick(-0.4)
   pixels.value = Array(GRID_SIZE * GRID_SIZE).fill('')
 }
 
 function exportPng() {
-  soundEngine.playGachaPop()
-  const scale = 20 // 输出 320×320 清晰像素图
+  const scale = 32
   const canvas = document.createElement('canvas')
   canvas.width = GRID_SIZE * scale
   canvas.height = GRID_SIZE * scale
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  pixels.value.forEach((color, idx) => {
+  pixels.value.forEach((color, index) => {
     if (!color) return
-    const x = (idx % GRID_SIZE) * scale
-    const y = Math.floor(idx / GRID_SIZE) * scale
     ctx.fillStyle = color
-    ctx.fillRect(x, y, scale, scale)
+    ctx.fillRect((index % GRID_SIZE) * scale, Math.floor(index / GRID_SIZE) * scale, scale, scale)
   })
 
   const link = document.createElement('a')
-  link.download = `pixel-art-${Date.now()}.png`
+  link.download = 'pixel-art-' + Date.now() + '.png'
   link.href = canvas.toDataURL('image/png')
   link.click()
 }
 </script>
 
 <template>
-  <section
-    class="bento-card pixel-card"
-    @pointerup="stopDrawing"
-    @pointerleave="stopDrawing"
-  >
-    <div class="card-header">
-      <div class="card-title">
-        <Palette :size="16" />
-        <span>16×16 像素涂鸦板</span>
+  <section class="tool-card pixel-card" aria-labelledby="pixel-title">
+    <header class="tool-heading">
+      <div>
+        <p class="tool-kicker">01 / Pixel art</p>
+        <h2 id="pixel-title">像素画画</h2>
       </div>
-      <div class="tool-actions">
-        <button
-          class="mini-tool"
-          :class="{ active: isEraser }"
-          title="橡皮擦"
-          @click="isEraser = !isEraser"
-        >
-          <Eraser :size="15" />
-        </button>
-        <button class="mini-tool" title="清空画板" @click="clearGrid">
-          <Trash2 :size="15" />
-        </button>
-        <button class="mini-tool export-btn" title="导出 PNG" @click="exportPng">
-          <Download :size="15" />
-          <span>PNG</span>
-        </button>
+      <span class="tool-icon"><Palette :size="17" /></span>
+    </header>
+
+    <div class="pixel-tools">
+      <div class="palette-block">
+        <span class="control-label">调色盘 <span>{{ colorName }}</span></span>
+        <div class="palette-row" aria-label="调色盘">
+          <button
+            v-for="color in palette"
+            :key="color"
+            class="color-swatch"
+            :class="{ active: !isEraser && selectedColor === color }"
+            :style="{ '--swatch': color }"
+            :aria-label="'选择颜色 ' + color"
+            :aria-pressed="!isEraser && selectedColor === color"
+            @click="selectColor(color)"
+          />
+          <label class="custom-swatch" title="选择自定义颜色">
+            <input v-model="selectedColor" type="color" aria-label="自定义颜色" @input="isEraser = false" />
+            <span>+</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="canvas-controls">
+        <label class="zoom-control">
+          <span><Expand :size="14" /> 画布大小</span>
+          <input v-model.number="zoom" type="range" min="1" max="1.8" step="0.1" aria-label="调整画布大小" />
+          <small>{{ Math.round(zoom * 100) }}%</small>
+        </label>
+        <div class="canvas-actions">
+          <button class="tool-action" :class="{ selected: isEraser }" :aria-pressed="isEraser" @click="isEraser = !isEraser">
+            <Eraser :size="15" /><span>橡皮</span>
+          </button>
+          <button class="tool-action" @click="clearGrid"><RotateCcw :size="15" /><span>清空</span></button>
+          <button class="tool-action export-action" @click="exportPng"><Download :size="15" /><span>导出 PNG</span></button>
+        </div>
       </div>
     </div>
 
-    <div class="pixel-grid" role="grid" aria-label="16乘16像素涂鸦画板">
+    <div class="pixel-stage" aria-label="可横向滚动画布区域">
       <div
-        v-for="(color, idx) in pixels"
-        :key="idx"
-        class="pixel-cell"
-        :style="{ backgroundColor: color || 'transparent' }"
-        @pointerdown.prevent="handlePointerDown(idx)"
-        @pointerenter="handlePointerEnter(idx)"
-      />
+        class="pixel-grid"
+        role="grid"
+        aria-label="16 乘 16 像素画布"
+        :style="{ width: gridWidth }"
+        @pointerdown="startDrawing"
+        @pointermove="continueDrawing"
+        @pointerup="stopDrawing"
+        @pointercancel="stopDrawing"
+        @lostpointercapture="stopDrawing"
+      >
+        <div
+          v-for="(color, index) in pixels"
+          :key="index"
+          class="pixel-cell"
+          role="gridcell"
+          :data-index="index"
+          :aria-label="'第 ' + (Math.floor(index / GRID_SIZE) + 1) + ' 行，第 ' + (index % GRID_SIZE + 1) + ' 列'"
+          :style="{ backgroundColor: color || 'transparent' }"
+        />
+      </div>
     </div>
-
-    <div class="palette-row">
-      <button
-        v-for="color in palette"
-        :key="color"
-        class="color-swatch"
-        :class="{ active: !isEraser && selectedColor === color }"
-        :style="{ backgroundColor: color }"
-        :aria-label="`选择颜色 ${color}`"
-        @click="selectColor(color)"
-      />
-    </div>
+    <p class="canvas-hint">按住并拖动绘制，导出为透明背景 PNG</p>
   </section>
 </template>
 
 <style scoped>
-.tool-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.tool-card {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--pg-line);
+  border-radius: 6px;
+  background: var(--pg-card);
+  box-shadow: 0 12px 30px rgba(48, 52, 36, 0.035);
 }
 
-.mini-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border-radius: 9px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 600;
-  transition: all 0.15s ease;
+.tool-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tool-kicker { margin: 0 0 5px; color: var(--pg-green); font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+.tool-heading h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.tool-icon { display: grid; width: 35px; height: 35px; place-items: center; border: 1px solid var(--pg-line); border-radius: 50%; color: var(--pg-green); }
+.pixel-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; margin-top: 21px; }
+.palette-block { min-width: 0; }
+.control-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: var(--pg-muted); font-family: var(--mono); font-size: 9px; letter-spacing: 0.04em; }
+.control-label span { color: var(--pg-ink); }
+.palette-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.color-swatch, .custom-swatch { display: grid; width: 23px; height: 23px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(44, 44, 36, 0.16); border-radius: 50%; background: var(--swatch); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.color-swatch:hover, .custom-swatch:hover { transform: translateY(-1px); }
+.color-swatch.active { outline: 2px solid var(--pg-green); outline-offset: 2px; }
+.custom-swatch { position: relative; overflow: hidden; background: var(--pg-card); color: var(--pg-muted); font-size: 16px; line-height: 1; }
+.custom-swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.canvas-controls { display: flex; align-items: center; gap: 14px; }
+.zoom-control { display: grid; grid-template-columns: auto 72px auto; align-items: center; gap: 8px; color: var(--pg-muted); font-family: var(--mono); font-size: 9px; white-space: nowrap; }
+.zoom-control > span { display: inline-flex; align-items: center; gap: 5px; }
+.zoom-control input { width: 72px; accent-color: var(--pg-green); }
+.zoom-control small { color: var(--pg-muted); font: inherit; }
+.canvas-actions { display: flex; align-items: center; gap: 4px; }
+.tool-action { display: inline-flex; align-items: center; gap: 5px; min-height: 31px; padding: 0 7px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: var(--pg-muted); cursor: pointer; font-family: var(--sans); font-size: 10px; white-space: nowrap; transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease; }
+.tool-action:hover, .tool-action.selected { border-color: var(--pg-line); background: color-mix(in srgb, var(--pg-green) 8%, transparent); color: var(--pg-ink); }
+.pixel-stage { overflow: auto; margin-top: 18px; padding: 1px 1px 7px; overscroll-behavior-x: contain; }
+.pixel-grid { display: grid; grid-template-columns: repeat(16, 1fr); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border: 1px solid #d5d3c9; border-radius: 4px; background-color: #fffefa; background-image: linear-gradient(45deg, #f1efe6 25%, transparent 25%), linear-gradient(-45deg, #f1efe6 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f1efe6 75%), linear-gradient(-45deg, transparent 75%, #f1efe6 75%); background-position: 0 0, 0 6px, 6px -6px, -6px 0; background-size: 12px 12px; touch-action: none; user-select: none; }
+.pixel-cell { border-right: 1px solid rgba(130, 130, 116, 0.13); border-bottom: 1px solid rgba(130, 130, 116, 0.13); cursor: crosshair; }
+.canvas-hint { margin: 6px 0 0; color: var(--pg-muted); font-size: 10px; }
+
+@media (max-width: 860px) {
+  .pixel-tools { grid-template-columns: 1fr; align-items: start; gap: 12px; }
+  .canvas-controls { justify-content: space-between; flex-wrap: wrap; }
 }
 
-.mini-tool:hover,
-.mini-tool.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-.pixel-grid {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  width: 100%;
-  max-width: 288px;
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-card);
-  border-radius: 14px;
-  overflow: hidden;
-  touch-action: none;
-  user-select: none;
-}
-
-.pixel-cell {
-  border-right: 1px solid rgba(148, 163, 184, 0.12);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-  cursor: crosshair;
-}
-
-.pixel-cell:hover {
-  outline: 1px solid rgba(129, 140, 248, 0.55);
-  z-index: 1;
-}
-
-.palette-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.color-swatch {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s ease, border-color 0.15s ease;
-}
-
-.color-swatch.active {
-  transform: scale(1.22);
-  border-color: var(--text-primary);
+@media (max-width: 520px) {
+  .tool-card { padding: 17px 15px; }
+  .canvas-controls { align-items: flex-start; flex-direction: column; }
+  .zoom-control { grid-template-columns: auto minmax(78px, 1fr) auto; width: 100%; }
+  .zoom-control input { width: 100%; }
+  .canvas-actions { width: 100%; justify-content: space-between; }
+  .tool-action { padding: 0 5px; }
 }
 </style>
